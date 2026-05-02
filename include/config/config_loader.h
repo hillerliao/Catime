@@ -59,6 +59,9 @@ typedef struct {
     BOOL showMilliseconds;
     char startupMode[20];
     
+    /* Auto start on unlock */
+    BOOL autoStartOnUnlock;
+    
     /* Timeout action */
     TimeoutActionType timeoutAction;
     char timeoutText[50];

@@ -56,4 +56,7 @@ LRESULT HandleDialogFontLicense(HWND hwnd, WPARAM wp, LPARAM lp);
 LRESULT HandleDialogPluginSecurity(HWND hwnd, WPARAM wp, LPARAM lp);
 LRESULT HandlePluginHotReload(HWND hwnd, WPARAM wp, LPARAM lp);
 
+// Session change handler (screen unlock detection)
+LRESULT HandleSessionChange(HWND hwnd, WPARAM wp, LPARAM lp);
+
 #endif /* WINDOW_MESSAGE_HANDLERS_H */

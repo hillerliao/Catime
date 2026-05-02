@@ -406,6 +406,13 @@ static BOOL HandlePomodoroCompletion(HWND hwnd) {
 static void HandleCountdownCompletion(HWND hwnd) {
     LOG_INFO("========== Countdown timer timeout triggered ==========");
     
+    /* If this countdown was triggered by screen unlock, show overlay instead of normal action */
+    if (g_auto_start_unlock_active) {
+        LOG_INFO("Auto-start unlock countdown completed, showing lock overlay");
+        ShowUnlockTimeoutOverlay();
+        return;
+    }
+    
     const char* actionNames[] = {
         "MESSAGE", "LOCK", "SHUTDOWN", "RESTART", "SLEEP",
         "SHOW_TIME", "COUNT_UP", "OPEN_FILE", "OPEN_WEBSITE"
@@ -600,4 +607,140 @@ BOOL HandleTimerEvent(HWND hwnd, WPARAM wp) {
         default:
             return FALSE;
     }
+}
+
+/* ============================================================================
+ * Screen Unlock Overlay: voice warning + 10s countdown + auto lock
+ * ============================================================================ */
+
+#define UNLOCK_OVERLAY_SECONDS 10
+#define UNLOCK_OVERLAY_CLASS_NAME L"CatimeUnlockOverlayClass"
+#define UNLOCK_OVERLAY_ALPHA 180
+
+static HWND g_hOverlayWnd = NULL;
+
+/* Runtime COM SAPI voice - no sapi.h dependency required */
+static void SpeakLockWarning(void) {
+    ISpVoice* pVoice = NULL;
+    static const wchar_t SPVOICE_CLSID[] = L"{96749377-3391-11D2-9EE3-00C04F797396}";
+    static const wchar_t SPVOICE_IID[]   = L"{6C44DF74-72B9-4992-A1EC-EF996E0422D4}";
+    CLSID clsid; IID iid;
+    if (FAILED(CLSIDFromString(SPVOICE_CLSID, &clsid))) return;
+    if (FAILED(IIDFromString(SPVOICE_IID, &iid))) return;
+    if (SUCCEEDED(CoCreateInstance(&clsid, NULL, CLSCTX_ALL, &iid, (void**)&pVoice)) && pVoice) {
+        pVoice->lpVtbl->Speak(pVoice,
+            L"The screen will be locked after 10 seconds.",
+            SPF_ASYNC, NULL);
+        pVoice->lpVtbl->Release(pVoice);
+    }
+}
+
+static LRESULT CALLBACK UnlockOverlayWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
+    switch (msg) {
+        case WM_CREATE: {
+            SetWindowLongPtr(hwnd, GWLP_USERDATA, (LONG_PTR)UNLOCK_OVERLAY_SECONDS);
+            SetTimer(hwnd, TIMER_ID_UNLOCK_OVERLAY, 1000, NULL);
+            SpeakLockWarning();
+            SetForegroundWindow(hwnd);
+            SetFocus(hwnd);
+            return 0;
+        }
+        case WM_ERASEBKGND:
+            return 1;
+        case WM_TIMER: {
+            int secondsLeft = (int)GetWindowLongPtr(hwnd, GWLP_USERDATA) - 1;
+            SetWindowLongPtr(hwnd, GWLP_USERDATA, (LONG_PTR)secondsLeft);
+            if (secondsLeft <= 0) {
+                KillTimer(hwnd, TIMER_ID_UNLOCK_OVERLAY);
+                LockWorkStation();
+                DestroyWindow(hwnd);
+                return 0;
+            }
+            InvalidateRect(hwnd, NULL, FALSE);
+            return 0;
+        }
+        case WM_PAINT: {
+            PAINTSTRUCT ps;
+            HDC hdc = BeginPaint(hwnd, &ps);
+            RECT rc;
+            GetClientRect(hwnd, &rc);
+            HBRUSH hBrush = CreateSolidBrush(RGB(0, 0, 0));
+            FillRect(hdc, &rc, hBrush);
+            DeleteObject(hBrush);
+
+            int secondsLeft = (int)GetWindowLongPtr(hwnd, GWLP_USERDATA);
+            LOGFONTW lf = {0};
+            lf.lfHeight = -MulDiv(72, GetDeviceCaps(hdc, LOGPIXELSY), 72);
+            lf.lfWeight = FW_BOLD;
+            lf.lfCharSet = DEFAULT_CHARSET;
+            lf.lfOutPrecision = OUT_DEFAULT_PRECIS;
+            lf.lfClipPrecision = CLIP_DEFAULT_PRECIS;
+            lf.lfQuality = CLEARTYPE_QUALITY;
+            lf.lfPitchAndFamily = DEFAULT_PITCH | FF_SWISS;
+            HFONT hFont = CreateFontIndirectW(&lf);
+            HFONT hOldFont = (HFONT)SelectObject(hdc, hFont);
+
+            SetTextColor(hdc, RGB(255, 255, 255));
+            SetBkMode(hdc, TRANSPARENT);
+            const wchar_t* fmt = GetLocalizedString(NULL, L"Screen locks in %d seconds");
+            wchar_t text[128];
+            _snwprintf_s(text, 128, _TRUNCATE, fmt, secondsLeft);
+            DrawTextW(hdc, text, -1, &rc, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+
+            SelectObject(hdc, hOldFont);
+            DeleteObject(hFont);
+            EndPaint(hwnd, &ps);
+            return 0;
+        }
+        case WM_KEYDOWN:
+            if (wp == VK_ESCAPE) {
+                KillTimer(hwnd, TIMER_ID_UNLOCK_OVERLAY);
+                DestroyWindow(hwnd);
+                return 0;
+            }
+            break;
+        case WM_LBUTTONDOWN:
+            KillTimer(hwnd, TIMER_ID_UNLOCK_OVERLAY);
+            DestroyWindow(hwnd);
+            return 0;
+        case WM_DESTROY:
+            g_auto_start_unlock_active = FALSE;
+            g_hOverlayWnd = NULL;
+            KillTimer(hwnd, TIMER_ID_UNLOCK_OVERLAY);
+            return 0;
+    }
+    return DefWindowProcW(hwnd, msg, wp, lp);
+}
+
+void ShowUnlockTimeoutOverlay(void) {
+    static BOOL classRegistered = FALSE;
+    if (!classRegistered) {
+        WNDCLASSW wc = {0};
+        wc.lpfnWndProc = UnlockOverlayWndProc;
+        wc.hInstance = GetModuleHandle(NULL);
+        wc.lpszClassName = UNLOCK_OVERLAY_CLASS_NAME;
+        wc.hCursor = LoadCursor(NULL, IDC_ARROW);
+        RegisterClassW(&wc);
+        classRegistered = TRUE;
+    }
+
+    int x = GetSystemMetrics(SM_XVIRTUALSCREEN);
+    int y = GetSystemMetrics(SM_YVIRTUALSCREEN);
+    int w = GetSystemMetrics(SM_CXVIRTUALSCREEN);
+    int h = GetSystemMetrics(SM_CYVIRTUALSCREEN);
+
+    g_hOverlayWnd = CreateWindowExW(
+        WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
+        UNLOCK_OVERLAY_CLASS_NAME, L"",
+        WS_POPUP | WS_VISIBLE,
+        x, y, w, h,
+        NULL, NULL, GetModuleHandle(NULL), NULL);
+
+    if (g_hOverlayWnd) {
+        SetLayeredWindowAttributes(g_hOverlayWnd, 0, UNLOCK_OVERLAY_ALPHA, LWA_ALPHA);
+    }
+}
+
+HWND GetUnlockOverlayWnd(void) {
+    return g_hOverlayWnd;
 }

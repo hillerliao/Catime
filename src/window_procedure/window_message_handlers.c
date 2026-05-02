@@ -37,6 +37,7 @@
 #include "log.h"
 #include <stdio.h>
 #include <windowsx.h>
+#include <wtsapi32.h>
 
 /* 50ms menu debounce prevents accidental double-clicks during menu interaction */
 #define MENU_DEBOUNCE_DELAY_MS 50
@@ -59,6 +60,7 @@ LRESULT HandleCreate(HWND hwnd, WPARAM wp, LPARAM lp) {
     RegisterGlobalHotkeys(hwnd);
     HandleWindowCreate(hwnd);
     ConfigWatcher_Start(hwnd);
+    WTSRegisterSessionNotification(hwnd, NOTIFY_FOR_THIS_SESSION);
     return 0;
 }
 
@@ -197,7 +199,7 @@ LRESULT HandleDestroy(HWND hwnd, WPARAM wp, LPARAM lp) {
     UnregisterGlobalHotkeys(hwnd);
     HandleWindowDestroy(hwnd);
     ConfigWatcher_Stop();
-
+    WTSUnRegisterSessionNotification(hwnd);
     return 0;
 }
 

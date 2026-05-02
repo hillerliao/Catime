@@ -1,11 +1,14 @@
 cmake_minimum_required(VERSION 3.16)
 
 # Project information
-project(Catime VERSION 1.0.0 LANGUAGES C RC)
+project(Catime VERSION 1.5.1 LANGUAGES C RC)
 
 # Set C standard
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
+
+# Enable automatic re-globbing when new source files are added
+set(CMAKE_GLOB_USE_CONFIGURE_DEPENDS ON)
 
 option(CATIME_ENABLE_WARNINGS "Enable stricter compiler warnings" ON)
 option(CATIME_WARNINGS_AS_ERRORS "Treat warnings as errors" OFF)
@@ -199,6 +202,7 @@ target_link_libraries(catime PRIVATE
     windowscodecs
     propsys
     crypt32
+    wtsapi32
 )
 
 # Set output directory - use custom output dir if specified

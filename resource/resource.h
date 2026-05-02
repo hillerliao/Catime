@@ -12,8 +12,8 @@
 /** @brief Application version information */
 #define CATIME_VERSION "1.5.1-alph4"    /**< Version string */
 #define CATIME_VERSION_MAJOR 1           /**< Major version number */
-#define CATIME_VERSION_MINOR 4           /**< Minor version number */
-#define CATIME_VERSION_PATCH 0           /**< Patch version number */
+#define CATIME_VERSION_MINOR 5           /**< Minor version number */
+#define CATIME_VERSION_PATCH 1           /**< Patch version number */
 #define CATIME_VERSION_BUILD 0           /**< Build number */
 
 /** 
@@ -362,6 +362,8 @@
 #define IDC_HOTKEY_EDIT3 2106            /**< Hotkey edit control 3 */
 #define IDC_HOTKEY_NOTE 2107             /**< Hotkey note text */
 #define CLOCK_IDM_HOTKEY_SETTINGS 5000   /**< Hotkey settings menu item (outside animation range 3000-4000) */
+#define CLOCK_IDM_AUTO_START_UNLOCK 5001 /**< Auto-start countdown on screen unlock toggle */
+#define TIMER_ID_UNLOCK_OVERLAY 2006     /**< Unlock overlay countdown timer */
 
 /** @brief Additional hotkey control identifiers (4-8) */
 #define IDC_HOTKEY_LABEL4 2109           /**< Hotkey label 4 */

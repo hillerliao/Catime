@@ -626,6 +626,12 @@ int RunMessageLoop(HWND hwnd) {
 void CleanupResources(HANDLE hMutex) {
     LOG_INFO("Program preparing to exit, starting resource cleanup");
 
+    /* Destroy unlock overlay window if still active */
+    HWND hOverlay = GetUnlockOverlayWnd();
+    if (hOverlay && IsWindow(hOverlay)) {
+        DestroyWindow(hOverlay);
+    }
+
     LOG_INFO("Cleaning up markdown interactive system");
     CleanupMarkdownInteractive();
 

@@ -86,8 +86,26 @@ static LRESULT HandlePowerBroadcast(HWND hwnd, WPARAM wp, LPARAM lp) {
 }
 
 /* ============================================================================
- * Application Message Dispatch Table
+ * Session Change Handler (Screen Unlock Detection)
  * ============================================================================ */
+
+LRESULT HandleSessionChange(HWND hwnd, WPARAM wp, LPARAM lp) {
+    (void)lp;
+    if (wp != WTS_SESSION_UNLOCK) return TRUE;
+    if (!g_AppConfig.timer.auto_start_on_unlock) return TRUE;
+    
+    /* Prevent starting if timer is already active */
+    extern POMODORO_PHASE current_pomodoro_phase;
+    if (CLOCK_SHOW_CURRENT_TIME || CLOCK_COUNT_UP ||
+        current_pomodoro_phase != POMODORO_PHASE_IDLE ||
+        (CLOCK_TOTAL_TIME > 0 && countdown_elapsed_time < CLOCK_TOTAL_TIME)) {
+        return TRUE;
+    }
+    
+    g_auto_start_unlock_active = TRUE;
+    StartDefaultCountDown(hwnd);
+    return TRUE;
+}
 
 typedef LRESULT (*AppMessageHandler)(HWND hwnd);
 

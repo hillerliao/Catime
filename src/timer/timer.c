@@ -34,6 +34,9 @@ char CLOCK_STARTUP_MODE[20] = "SHOW_TIME";
 
 int CLOCK_TOTAL_TIME = 0;
 int countdown_elapsed_time = 0;
+
+/* Auto-start on unlock: tracks if current countdown was triggered by screen unlock */
+BOOL g_auto_start_unlock_active = FALSE;
 int countup_elapsed_time = 0;
 time_t CLOCK_LAST_TIME_UPDATE = 0;
 int last_displayed_second = -1;

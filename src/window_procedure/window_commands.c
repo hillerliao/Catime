@@ -246,6 +246,14 @@ static LRESULT CmdAutoStart(HWND hwnd, WPARAM wp, LPARAM lp) {
     return 0;
 }
 
+static LRESULT CmdToggleAutoStartUnlock(HWND hwnd, WPARAM wp, LPARAM lp) {
+    (void)wp; (void)lp; (void)hwnd;
+    g_AppConfig.timer.auto_start_on_unlock = !g_AppConfig.timer.auto_start_on_unlock;
+    UpdateConfigBoolAtomic(INI_SECTION_TIMER, "AUTO_START_ON_UNLOCK",
+                           g_AppConfig.timer.auto_start_on_unlock);
+    return 0;
+}
+
 static LRESULT CmdColorDialog(HWND hwnd, WPARAM wp, LPARAM lp) {
     (void)wp; (void)lp;
     /* Use modeless dialog - result handled via WM_DIALOG_COLOR */

@@ -84,6 +84,9 @@ extern char CLOCK_TIMEOUT_TEXT[50];
 extern char CLOCK_TIMEOUT_FILE_PATH[MAX_PATH];
 extern char CLOCK_TIMEOUT_WEBSITE_URL[MAX_PATH];
 
+/* Auto-start on unlock state */
+extern BOOL g_auto_start_unlock_active;
+
 /* Pomodoro settings - now in g_AppConfig.pomodoro */
 
 /* Quick presets */

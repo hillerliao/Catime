@@ -155,6 +155,7 @@ void ApplyTimerSettings(const ConfigSnapshot* snapshot) {
     if (!snapshot) return;
     
     g_AppConfig.timer.default_start_time = snapshot->defaultStartTime;
+    g_AppConfig.timer.auto_start_on_unlock = snapshot->autoStartOnUnlock;
     CLOCK_TOTAL_TIME = snapshot->defaultStartTime;
     CLOCK_USE_24HOUR = snapshot->use24Hour;
     CLOCK_SHOW_SECONDS = snapshot->showSeconds;
@@ -264,7 +265,8 @@ void ApplyColorSettings(const ConfigSnapshot* snapshot) {
     strncpy(colorOptionsCopy, snapshot->colorOptions, sizeof(colorOptionsCopy) - 1);
     colorOptionsCopy[sizeof(colorOptionsCopy) - 1] = '\0';
     
-    const char* token = strtok(colorOptionsCopy, ",");
+    char* context = NULL;
+    const char* token = strtok_s(colorOptionsCopy, ",", &context);
     while (token) {
         PredefinedColor* newOptions = realloc(COLOR_OPTIONS, sizeof(PredefinedColor) * (COLOR_OPTIONS_COUNT + 1));
         if (newOptions) {
@@ -277,7 +279,7 @@ void ApplyColorSettings(const ConfigSnapshot* snapshot) {
                 COLOR_OPTIONS_COUNT++;
             }
         }
-        token = strtok(NULL, ",");
+        token = strtok_s(NULL, ",", &context);
     }
 }
 

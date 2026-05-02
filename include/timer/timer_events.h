@@ -63,4 +63,18 @@ void InitializePomodoro(void);
  */
 void ResetPomodoroState(void);
 
+/**
+ * @brief Show the unlock timeout overlay (full-screen countdown + voice + lock)
+ * 
+ * @details Creates a full-screen semi-transparent overlay window that counts
+ * down 10 seconds with voice warning, then locks the workstation.
+ */
+void ShowUnlockTimeoutOverlay(void);
+
+/**
+ * @brief Get the overlay window handle (for cleanup on exit)
+ * @return HWND of overlay window, or NULL if not active
+ */
+HWND GetUnlockOverlayWnd(void);
+
 #endif

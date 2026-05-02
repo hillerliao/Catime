@@ -242,6 +242,7 @@ typedef struct {
  */
 typedef struct {
     int default_start_time;
+    BOOL auto_start_on_unlock;
 } TimerState;
 
 /**

@@ -73,6 +73,11 @@ void ShowColorMenu(HWND hwnd) {
     AppendMenuW(hMenu, MF_STRING, CLOCK_IDM_HOTKEY_SETTINGS,
                 GetLocalizedString(NULL, L"Hotkey Settings"));
 
+    /* Auto-start on unlock toggle */
+    AppendMenuW(hMenu, MF_STRING | (g_AppConfig.timer.auto_start_on_unlock ? MF_CHECKED : MF_UNCHECKED),
+                CLOCK_IDM_AUTO_START_UNLOCK,
+                GetLocalizedString(NULL, L"Auto Start on Unlock"));
+
     AppendMenuW(hMenu, MF_SEPARATOR, 0, NULL);
 
     BuildFormatSubmenu(hMenu);

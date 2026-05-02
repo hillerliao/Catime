@@ -67,6 +67,7 @@ static const ConfigItemMeta CONFIG_METADATA[] = {
 
     /* Timer settings */
     {INI_SECTION_TIMER, "CLOCK_DEFAULT_START_TIME", "1500", CONFIG_TYPE_INT, CFG_OFFSET(defaultStartTime), CFG_NO_SIZE, "Default timer duration (seconds)"},
+    {INI_SECTION_TIMER, "AUTO_START_ON_UNLOCK", "FALSE", CONFIG_TYPE_BOOL, CFG_OFFSET(autoStartOnUnlock), CFG_NO_SIZE, "Auto-start countdown on screen unlock"},
     {INI_SECTION_TIMER, "CLOCK_USE_24HOUR", "TRUE", CONFIG_TYPE_BOOL, CFG_OFFSET(use24Hour), CFG_NO_SIZE, "Use 24-hour format"},
     {INI_SECTION_TIMER, "CLOCK_SHOW_SECONDS", "FALSE", CONFIG_TYPE_BOOL, CFG_OFFSET(showSeconds), CFG_NO_SIZE, "Show seconds in clock mode"},
     {INI_SECTION_TIMER, "CLOCK_TIME_FORMAT", "DEFAULT", CONFIG_TYPE_ENUM, CFG_OFFSET(timeFormat), CFG_NO_SIZE, "Time format style"},
