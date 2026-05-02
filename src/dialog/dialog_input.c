@@ -363,6 +363,9 @@ INT_PTR CALLBACK DlgProc(HWND hwndDlg, UINT msg, WPARAM wParam, LPARAM lParam) {
                             extern void WriteConfigStartupMode(const char* mode);
                             WriteConfigDefaultStartTime(total_seconds);
                             WriteConfigStartupMode("DEFAULT");
+                            /* Also update in-memory state so current session sees the change */
+                            g_AppConfig.timer.default_start_time = total_seconds;
+                            CLOCK_TOTAL_TIME = total_seconds;
                             DestroyWindow(hwndDlg);
                         } else {
                             if (g_hwndParent) {
