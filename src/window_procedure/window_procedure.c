@@ -25,6 +25,7 @@
 #include "log.h"
 #include <string.h>
 #include <windowsx.h>
+#include <wtsapi32.h>
 
 #include "window_procedure/window_drop_target.h"
 #include "window_procedure/window_events.h"
@@ -190,6 +191,7 @@ static const MessageDispatchEntry MESSAGE_DISPATCH_TABLE[] = {
     {WM_HOTKEY, HandleHotkey},
     {WM_COPYDATA, HandleCopyData},
     {WM_POWERBROADCAST, HandlePowerBroadcast},
+    {WM_WTSSESSION_CHANGE, HandleSessionChange},
     {WM_APP_QUICK_COUNTDOWN_INDEX, HandleQuickCountdownIndex},
     {WM_APP_SHOW_CLI_HELP, HandleShowCliHelp},
     {WM_USER + 100, HandleTrayUpdateIcon},
