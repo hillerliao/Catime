@@ -533,6 +533,7 @@ static const CommandDispatchEntry COMMAND_DISPATCH_TABLE[] = {
     {CLOCK_IDM_NOTIFICATION_DISPLAY, CmdNotificationDisplay},
     {CLOCK_IDM_NOTIFICATION_SETTINGS, CmdNotificationSettings},
     {CLOCK_IDM_HOTKEY_SETTINGS, CmdHotkeySettings},
+    {CLOCK_IDM_AUTO_START_UNLOCK, CmdToggleAutoStartUnlock},
     {CLOCK_IDM_HELP, CmdHelp},
     {CLOCK_IDM_SUPPORT, CmdSupport},
     {CLOCK_IDM_FEEDBACK, CmdFeedback},
