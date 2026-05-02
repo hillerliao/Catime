@@ -619,6 +619,19 @@ BOOL HandleTimerEvent(HWND hwnd, WPARAM wp) {
 
 static HWND g_hOverlayWnd = NULL;
 
+/* Minimal ISpVoice definition for runtime COM SAPI (no sapi.h needed) */
+#define SPF_ASYNC 1
+typedef struct ISpVoice ISpVoice;
+struct ISpVoiceVtbl {
+    HRESULT (STDMETHODCALLTYPE *QueryInterface)(ISpVoice*, REFIID, void**);
+    ULONG   (STDMETHODCALLTYPE *AddRef)(ISpVoice*);
+    ULONG   (STDMETHODCALLTYPE *Release)(ISpVoice*);
+    void    *pad_methods[4];  /* SetOutput, GetOutput, SetVoice, GetVoice */
+    HRESULT (STDMETHODCALLTYPE *Speak)(ISpVoice*, LPCWSTR, DWORD, ULONG_PTR*);
+    void    *pad_rest[12];
+};
+struct ISpVoice { const struct ISpVoiceVtbl *lpVtbl; };
+
 /* Runtime COM SAPI voice - no sapi.h dependency required */
 static void SpeakLockWarning(void) {
     ISpVoice* pVoice = NULL;
