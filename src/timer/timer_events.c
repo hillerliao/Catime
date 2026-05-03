@@ -707,14 +707,14 @@ static LRESULT CALLBACK UnlockOverlayWndProc(HWND hwnd, UINT msg, WPARAM wp, LPA
         }
         case WM_KEYDOWN:
             if (wp == VK_ESCAPE) {
-                KillTimer(hwnd, TIMER_ID_UNLOCK_OVERLAY);
-                DestroyWindow(hwnd);
+                /* ESC hides overlay but does NOT cancel the lock - timer continues */
+                ShowWindow(hwnd, SW_HIDE);
                 return 0;
             }
             break;
         case WM_LBUTTONDOWN:
-            KillTimer(hwnd, TIMER_ID_UNLOCK_OVERLAY);
-            DestroyWindow(hwnd);
+            /* Click hides overlay but does NOT cancel the lock - timer continues */
+            ShowWindow(hwnd, SW_HIDE);
             return 0;
         case WM_DESTROY:
             g_auto_start_unlock_active = FALSE;
